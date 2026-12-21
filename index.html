@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My pharmacy lectures</title>
 <style>
-:root{--bg:#f3f6f8;--card:#fff;--ink:#17232e;--line:#cdd8e0;--c:#17232e;--hl:#fff0a6;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#101a22;--card:#192630;--ink:#e8eef2;--line:#34454f;--hl:#54480d}}
+:root{--bg:#f3f6f8;--card:#fff;--ink:#17232e;--line:#cdd8e0;--c:#17232e;--hl:#fff0a6;color-scheme:light}
+[data-theme=dark]{--bg:#101a22;--card:#192630;--ink:#e8eef2;--line:#34454f;--hl:#54480d;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
 main{max-width:680px;margin:auto;padding:20px}h1{font:700 2rem/1.2 Georgia,serif}
 a{color:inherit}.row{display:block;background:var(--card);border:1px solid var(--line);border-left:10px solid var(--c);border-radius:4px 16px 16px 4px;padding:14px 18px;margin:10px 0;text-decoration:none}
@@ -11,7 +11,26 @@ small{display:block;opacity:.7}.tabs{display:flex;gap:8px}.tabs a{flex:1;text-al
 button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
 .opt{display:block;width:100%;text-align:left;margin:8px 0}.ok{border-color:#16934a}.bad{border-color:#d33}
 .q{margin:24px 0}progress{width:100%;accent-color:var(--c)}
-</style></head><body><main id="app"></main>
+body{min-height:100vh;transition:background .3s,color .3s}main{position:relative;padding-top:64px}
+h1{font-size:2.4rem}.row{box-shadow:0 6px 18px #0b2a4018;transition:transform .2s,box-shadow .2s;font-size:1.15rem;font-weight:700}
+.row:hover,.row:focus-visible{transform:translateX(8px) scale(1.02);box-shadow:0 12px 28px #0b2a4033}.row small{font-weight:400}
+button{transition:transform .15s}button:hover:enabled{transform:translateY(-2px);border-color:var(--c)}button:disabled{cursor:default}
+.ok{background:#16934a33;animation:pop .35s}.bad{background:#d3333333;animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.04)}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#theme{position:fixed;top:12px;right:12px;z-index:2}
+#bg{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+#bg i{position:absolute;bottom:-90px;width:26px;height:64px;border-radius:13px;background:linear-gradient(#e0527f 50%,#3ca6c8 50%);opacity:.22;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-120vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#bg{display:none}}
+</style></head><body><div id="bg" aria-hidden="true"></div><button id="theme"></button><main id="app"></main>
+<script>
+const root=document.documentElement,tb=document.getElementById("theme");
+function setTheme(d){root.dataset.theme=d?"dark":"light";tb.textContent=d?"☀️ Light mode":"🌙 Dark mode"}
+let saved;try{saved=localStorage.getItem("theme")}catch(e){}
+setTheme(saved?saved==="dark":matchMedia("(prefers-color-scheme: dark)").matches);
+tb.onclick=()=>{const d=root.dataset.theme!=="dark";setTheme(d);try{localStorage.setItem("theme",d?"dark":"light")}catch(e){}};
+for(let k=0;k<16;k++){const p=document.createElement("i"),t=14+Math.random()*18;p.style.cssText=`left:${k*6.3}%;scale:${.4+Math.random()*.8};animation-duration:${t}s;animation-delay:-${Math.random()*t}s`;document.getElementById("bg").append(p)}
+</script>
 <script src="data.js"></script>
 <script>
 const app=document.getElementById("app");let lec,step=0;
