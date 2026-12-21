@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My pharmacy lectures</title>
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#17232e;--line:#cdd8e0;--c:#17232e;--hl:#fff0a6;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#101a22;--card:#192630;--ink:#e8eef2;--line:#34454f;--hl:#54480d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:20px}h1{font:700 2rem/1.2 Georgia,serif}
+a{color:inherit}.row{display:block;background:var(--card);border:1px solid var(--line);border-left:10px solid var(--c);border-radius:4px 16px 16px 4px;padding:14px 18px;margin:10px 0;text-decoration:none}
+small{display:block;opacity:.7}.tabs{display:flex;gap:8px}.tabs a{flex:1;text-align:center;padding:10px;border-bottom:4px solid var(--line);text-decoration:none}.tabs a.on{border-color:var(--c);font-weight:700}
+.hl{background:var(--hl);padding:12px 16px;margin:14px 0;border-radius:6px;font-weight:600}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.ok{border-color:#16934a}.bad{border-color:#d33}
+.q{margin:24px 0}progress{width:100%;accent-color:var(--c)}
+</style></head><body><main id="app"></main>
+<script src="data.js"></script>
+<script>
+const app=document.getElementById("app");let lec,step=0;
+function addLecture(l){lec=l}
+function el(tag,html,cls){const e=document.createElement(tag);e.innerHTML=html;if(cls)e.className=cls;app.append(e);return e}
+function row(href,title,sub,color){const a=el("a",title+"<small>"+sub+"</small>","row");a.href=href;if(color)a.style.setProperty("--c",color)}
+function mcq(q,done){const box=el("div","<p><b>"+q.q+"</b></p>","q"),note=document.createElement("p");note.setAttribute("aria-live","polite");
+ q.o.forEach((t,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>{
+  box.querySelectorAll("button").forEach((x,j)=>{x.disabled=true;if(j===q.a){x.classList.add("ok");x.textContent+=" ✓"}});
+  if(i!==q.a){b.classList.add("bad");b.textContent+=" ✗"}
+  note.textContent=(i===q.a?"Correct. ":"Not quite. ")+q.why;done&&done(i===q.a)};box.append(b)});box.append(note)}
+function study(){document.getElementById("view")?.remove();const s=lec.steps[step];
+ const wrap=el("div","");wrap.id="view";const add=(...a)=>{const e=el(...a);wrap.append(e);return e};
+ const p=add("progress","");p.max=lec.steps.length;p.value=step+1;
+ add("h2",s.title);add("small","Step "+(step+1)+" of "+lec.steps.length);add("p",s.text);
+ if(s.highlights?.length)add("div","★ Important<br>"+s.highlights.join("<br>"),"hl");
+ mcq(s.q);wrap.append(app.lastChild);
+ [["Previous step",-1],["Next step",1]].forEach(([t,d])=>{const n=step+d;if(n<0||n>=lec.steps.length)return;add("button",t).onclick=()=>{step=n;study();scrollTo(0,0)}})}
+function exam(){let right=0,done=0;const score=document.createElement("h2");score.textContent="Answer all "+lec.exam.length+" questions";
+ lec.exam.forEach(q=>mcq(q,ok=>{done++;right+=ok;score.textContent=done<lec.exam.length?done+" of "+lec.exam.length+" answered":"Your score: "+right+" / "+lec.exam.length}));
+ app.append(score);const b=el("button","Try again");b.onclick=render}
+function render(){app.innerHTML="";const [sid,n,tab="study"]=location.hash.slice(1).split("/");const s=SUBJECTS.find(x=>x.id===sid);scrollTo(0,0);
+ if(!s){el("h1","My lessons");SUBJECTS.forEach(x=>row("#"+x.id,x.name,x.lectures.length?x.lectures.length+" lectures":"Coming soon",x.color));return}
+ document.body.style.setProperty("--c",s.color);
+ el("p",n?'<a href="#'+s.id+'">Back to '+s.name+'</a>':'<a href="#">Back to all lessons</a>');
+ if(!n){el("h1",s.name);if(!s.lectures.length)el("p","Coming soon.");s.lectures.forEach((t,i)=>row("#"+s.id+"/"+(i+1),t,"Study and exam",s.color));return}
+ el("h1",s.lectures[n-1]||"Lecture "+n);
+ el("nav",["study","exam"].map(t=>'<a class="'+(t===tab?"on":"")+'" href="#'+s.id+"/"+n+"/"+t+'">'+(t==="study"?"Study":"Exam")+"</a>").join(""),"tabs");
+ lec=null;step=0;const h=location.hash,js=document.createElement("script");js.src=s.id+"-"+n+".js";
+ js.onload=()=>{if(h===location.hash&&lec)tab==="exam"?exam():study()};
+ js.onerror=()=>{if(h===location.hash)el("p","This lecture is coming soon.")};
+ document.head.append(js);js.remove()}
+onhashchange=render;render();
+</script></body></html>
