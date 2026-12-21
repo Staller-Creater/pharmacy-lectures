@@ -37,9 +37,10 @@ const app=document.getElementById("app");let lec,step=0;
 function addLecture(l){lec=l}
 function el(tag,html,cls){const e=document.createElement(tag);e.innerHTML=html;if(cls)e.className=cls;app.append(e);return e}
 function row(href,title,sub,color){const a=el("a",title+"<small>"+sub+"</small>","row");a.href=href;if(color)a.style.setProperty("--c",color)}
+function sh(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function mcq(q,done){const box=el("div","<p><b>"+q.q+"</b></p>","q"),note=document.createElement("p");note.setAttribute("aria-live","polite");
- q.o.forEach((t,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>{
-  box.querySelectorAll("button").forEach((x,j)=>{x.disabled=true;if(j===q.a){x.classList.add("ok");x.textContent+=" ✓"}});
+ sh(q.o.map((t,i)=>i)).forEach(i=>{const b=document.createElement("button");b.className="opt";b.textContent=q.o[i];if(i===q.a)b.dataset.ok="1";b.onclick=()=>{
+  box.querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.dataset.ok){x.classList.add("ok");x.textContent+=" ✓"}});
   if(i!==q.a){b.classList.add("bad");b.textContent+=" ✗"}
   note.textContent=(i===q.a?"Correct. ":"Not quite. ")+q.why;done&&done(i===q.a)};box.append(b)});box.append(note)}
 function study(){document.getElementById("view")?.remove();const s=lec.steps[step];
@@ -50,7 +51,7 @@ function study(){document.getElementById("view")?.remove();const s=lec.steps[ste
  mcq(s.q);wrap.append(app.lastChild);
  [["Previous step",-1],["Next step",1]].forEach(([t,d])=>{const n=step+d;if(n<0||n>=lec.steps.length)return;add("button",t).onclick=()=>{step=n;study();scrollTo(0,0)}})}
 function exam(){let right=0,done=0;const score=document.createElement("h2");score.textContent="Answer all "+lec.exam.length+" questions";
- lec.exam.forEach(q=>mcq(q,ok=>{done++;right+=ok;score.textContent=done<lec.exam.length?done+" of "+lec.exam.length+" answered":"Your score: "+right+" / "+lec.exam.length}));
+ sh(lec.exam).forEach(q=>mcq(q,ok=>{done++;right+=ok;score.textContent=done<lec.exam.length?done+" of "+lec.exam.length+" answered":"Your score: "+right+" / "+lec.exam.length}));
  app.append(score);const b=el("button","Try again");b.onclick=render}
 function render(){app.innerHTML="";const [sid,n,tab="study"]=location.hash.slice(1).split("/");const s=SUBJECTS.find(x=>x.id===sid);scrollTo(0,0);
  if(!s){el("h1","My lessons");SUBJECTS.forEach(x=>row("#"+x.id,x.name,x.lectures.length?x.lectures.length+" lectures":"Coming soon",x.color));return}
